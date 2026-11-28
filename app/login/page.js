@@ -1,19 +1,39 @@
 "use client"
-import React,{useEffect} from 'react'
+import React,{useEffect,useState} from 'react'
 import { useSession, signIn, signOut } from "next-auth/react"
 import { useRouter } from 'next/navigation'
 const login = () => {
     const { data: session } = useSession()
-      if(session) {
-      const router=useRouter()
-      router.push('/dashboard')
-  }
+    const router = useRouter()
+    useEffect(() => {
+      if (session) router.push('/dashboard')
+    }, [session, router])
+    const [email, setEmail] = useState('')
+    const [error, setError] = useState('')
+    const emailLogin = async (e) => {
+      e.preventDefault()
+      setError('')
+      const res = await signIn('email-dev', { email, redirect: false })
+      if (res?.error) setError('Could not sign in. Check the email and that MongoDB is running.')
+      else router.push('/dashboard')
+    }
 
   return (
     <div className='text-white'>
       <h1 className=' text-center font-bold text-3xl py-14 container mx-auto'>Login to get your fans to support you</h1>
     <div className="social">
     <div className="flex flex-col gap-2 min-h-screen  items-center p-10">
+
+<form onSubmit={emailLogin} className="flex flex-col gap-2 w-64 mb-6">
+    <input type="email" required value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="you@example.com"
+        className="w-full px-4 py-2 rounded-lg text-black text-sm border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+    <button type="submit"
+        className="w-full text-white bg-gradient-to-r from-purple-500 to-pink-500 hover:bg-gradient-to-l rounded-lg text-sm font-medium px-5 py-2.5">
+        Continue with Email
+    </button>
+    {error && <p className="text-red-400 text-xs text-center">{error}</p>}
+    <p className="text-gray-400 text-xs text-center">or</p>
+</form>
 
 
 <button
