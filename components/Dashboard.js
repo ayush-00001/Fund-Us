@@ -4,15 +4,17 @@ import { useRouter } from 'next/navigation'
 import { useSession, signIn, signOut } from "next-auth/react"
 import { fetchuser,updateprofile } from '@/actions/useraction'
 const Dashboard = () => {
-  const { data: session,update } = useSession()
+  const { data: session, status, update } = useSession()
   const router=useRouter()
   const [form,setform]=useState({})
   useEffect(()=>{
-    getdata()
+    if (status === "loading") return
     if(!session) {
         router.push('/login')
+        return
       }
-  },[router,session])
+    getdata()
+  },[router,session,status])
 const handlechange=(e)=>{
     setform({...form,[e.target.name]:e.target.value})
 }
@@ -22,7 +24,7 @@ const handlesubmit=async (e)=>{
 }
 const getdata=async ()=>{
   let u= await fetchuser(session.user.name)
-  setform(u)
+  if (u && !u.error) setform(u)
 }
   return (
     <div className='container mx-auto py-5'>
